@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!--'defer' is used to ensure that each script is loaded with respect to each other while 
+    being able to have the dependencies of the other scripts beind it-->
+    <script src="js/enums-and-classes.js" defer></script>
+    <script src="js/site-config.js" defer></script>
+    <script src="js/api-utils.js" defer></script>
+    <script src="js/data-utils.js" defer></script>
+    <script src="js/rendering-utils.js" defer></script>
+    <script src="js/main.js" defer></script>
+
+    <link rel="stylesheet" href="css/prototype.css">
+    <title>ASG Project 2</title>
+</head>
+
+<body>
+    <header>  
+        <h1>
+            Morty's Encylopedia
+        </h1>
+        <p>
+            A itsy bitsy project made by Adon Smith Griffin
+        </p>
+        <p>
+            Ever wondered about any Rick and Morty character (up to season 6)? This will help!
+        </p>
+    </header>
+    
+    <main>
+        <aside id="controls">
+            <div class="control-group">
+                <label for="sort-select">Sort characters by...</label>
+                <select name="sort-aspects" id="sort-select">
+                    <option value=0>Select</option>
+                    <option value=1>Gender</option>
+                    <option value=2>Name (A-Z)</option>
+                    <option value=3>Name (Z-A)</option>
+                    <option value=4>Status (Dead)</option>
+                    <option value=5>Status (Alive)</option>
+                </select>
+
+                <select id="gender-select" hidden>
+                    <option value=0>Which Gender?</option>
+                    <option value=1>Female</option>
+                    <option value=2>Male</option>
+                    <option value=3>Genderless</option>
+                    <option value=4>Unknown</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="search-select">Search characters by...</label>
+                <select name="search-aspects" id="search-select">
+                    <option value=0>Select</option>
+                    <option value=1>Name</option>
+                    <option value=2>Episode</option>
+                </select>
+                <input id="search-text" type="text">
+                <button id="search-button">Search</button>
+
+                <button id="random-button">Get Info on a Random Character</button>
+            </div>
+        </aside>
+
+        <div id="results">
+            <div id="small-entry-container"></div>
+
+            <div id="page-controls" hidden>
+                <button id="prev-page">Previous</button>
+                <span id="page-indicator"></span>
+                <button id="next-page">Next</button>
+            </div>
+        </div>
+
+        <dialog id="big-entry-container"></dialog>
+
+        <footer>
+            <a href="documentation.html">Documentation</a>
+    </main>
+</body>
+</html>
