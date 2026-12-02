@@ -1,4 +1,9 @@
 /**
+ * This script is meant to store the 
+ */
+
+
+/**
  * Everything that makes up a fighter in the game
  */
 class Character{
@@ -145,10 +150,18 @@ class Character{
         this.#currentMana = Math.min(this.#currentMana += howMuch, this.#maxMana);
     }
 
+    /**
+     * Applies a buff or a debuff to a particular stat
+     * @param {BuffDebuff.EffectingStat} effectingStat The stat being altered
+     * @param {number} percentage The degree the number is being effected by
+     */
     addStatBuff(effectingStat, percentage){
         switch (effectingStat){
             case BuffDebuff.EffectingStat.ATTACK:
                 this.#attackBuffPercentage += Math.min(Math.max(newValue, 0.1), 2.0);
+                break;
+            case BuffDebuff.EffectingStat.DEFENSE:
+                this.#defenseBuffPercentage += Math.min(Math.max(newValue, 0.1), 2.0);
                 break;
         }
     }
@@ -238,10 +251,9 @@ class Move{
     }
     
     /**
-     * Gets the target the the move made for
-     * @returns The kind of target the move is meant for
+     * Returns The kind of target the move is meant for
      */
-    getTargetType(){
+    get targetType(){
         return this.#targetType
     }
 
@@ -300,9 +312,7 @@ class MoveComponent{
      * @param {Array<Character>} targets The targets to be effected
      * @param {Character} user The user making the move happen
      */
-    apply(targets, user){
-
-    }
+    apply(targets, user){}
 }
 
 /**
@@ -346,10 +356,9 @@ class Attack extends MoveComponent{
     }
 
     /**
-     * gets the amount of damage an attack does
-     * @returns The amount of damage an attack does
+     * Returns the amount of damage an attack does
      */
-    getDamage(){
+    get damage(){
         return this.#damage;
     }
 
@@ -414,9 +423,24 @@ class BuffDebuff extends MoveComponent{
         this.#percentage = percentage;
     }
 
+    //#region BD Getters
+    get effectingStat(){
+        return this.#effectingStat;
+    }
+
+    get percentage(){
+        return this.#percentage;
+    }
+    //#endregion
+
+    /**
+     * Applies a stat effect to a character
+     * @param {Array<Character>} targets The set of targets the component is effecting
+     * @param {Character} user The one making the move happen
+     */
     apply(targets, user){
-        targets.forEach(element => {
-            
+        targets.forEach(target => {
+            target.addStatBuff(this.#effectingStat, this.#percentage);
         });
     }
 }
