@@ -25,7 +25,7 @@ class Character{
     /**
      * The current mana the character has
      */
-    #mana;
+    #currentMana;
 
     /**
      * The moves the character has
@@ -55,7 +55,7 @@ class Character{
         this.#maxHealthPoints = healthPoints;
         this.#currentHealthPoints = this.#maxHealthPoints;
         this.#maxMana = mana;
-        this.#mana = this.#maxMana;
+        this.#currentMana = this.#maxMana;
         this.#moves = moves;
         this.#attackBuffPercentage = 1.;
         this.#defenseBuffPercentage = 1.;
@@ -63,50 +63,51 @@ class Character{
 
     //#region Getters
     /**
-     * Provides the name of the character 
-     * @returns The name of the character as a string
+     * Returns the name of the character
      */
-    getName(){
+    get name(){
         return this.#name;
     }
 
     /**
-     * Provides the number of health points a character has at a given point
-     * @returns The number of health points the character has as a float
+     * Returns the max health points the character has
      */
-    getHealthPoints(){
+    get maxHealthPoints(){
+        return this.#maxHealthPoints
+    }
+
+    /**
+     * Returns the number of health points the character has
+     */
+    get currentHealthPoints(){
         return this.#currentHealthPoints;
     }
 
     /**
-     * Provides the amount of mana a character has at any given point during battle
-     * @returns The amount of mana a character has left as a float
+     * Returns The amount of mana a character has left
      */
-    getMana(){
-        return this.#mana;
+    get currentMana(){
+        return this.#currentMana;
     }
 
     /**
-     * Gives the moves a character has
-     * @returns A copy of the moves that the character has as an array of Move objects
+     * Returns a copy of the moves the character has
      */
-    getMoves(){
+    get moves(){
         return this.#moves.slice();
     }
 
     /**
-     * Gives the attack buff percentage the character has at a given point
-     * @returns The percentage of additional damage the character deals as a float
+     * Returns the amplified damage the character gives
      */
-    getAttackBuffPercentage(){
+    get attackBuffPercentage(){
         return this.#attackBuffPercentage;
     }
 
     /**
-     * Gives the defense buff percentage the 
-     * @returns The percentage of damage the character negates as a float
+     * Returns the percentage of incoming damage the character negates
      */
-    getDefenseBuffPercentage(){
+    get defenseBuffPercentage(){
         return this.#defenseBuffPercentage;
     }
     //#endregion
@@ -117,7 +118,7 @@ class Character{
      * @param {Number} howMuch The amount of damage being taken as an integer
      */
     takeDamage(howMuch){
-        this.#currentHealthPoints = Math.floor(0, this.#currentHealthPoints -= howMuch);
+        this.#currentHealthPoints = Math.max(0, this.#currentHealthPoints -= howMuch);
     }
 
     /**
@@ -125,7 +126,7 @@ class Character{
      * @param {Number} howMuch The amount of damage being returned as an integer
      */
     giveHealth(howMuch){
-        this.#currentHealthPoints = Math.min(this.#currentHealthPoints -= howMuch, this.#maxHealthPoints);
+        this.#currentHealthPoints = Math.min(this.#currentHealthPoints += howMuch, this.#maxHealthPoints);
     }
 
     /**
@@ -133,7 +134,7 @@ class Character{
      * @param {Number} howMuch The amount of mana being taken as an integer
      */
     takeMana(howMuch){
-        this.#mana = Math.floor(0, this.#mana -= howMuch);
+        this.#currentMana = Math.max(0, this.#currentMana -= howMuch);
     }
 
     /**
@@ -141,7 +142,15 @@ class Character{
      * @param {Number} howMuch The amount of mana being returned as an integer
      */
     giveMana(howMuch){
-        this.#mana = Math.min(this.#mana -= howMuch, this.#maxMana);
+        this.#currentMana = Math.min(this.#currentMana += howMuch, this.#maxMana);
+    }
+
+    addStatBuff(effectingStat, percentage){
+        switch (effectingStat){
+            case BuffDebuff.EffectingStat.ATTACK:
+                this.#attackBuffPercentage += Math.min(Math.max(newValue, 0.1), 2.0);
+                break;
+        }
     }
     //#endregion
 }
@@ -154,6 +163,11 @@ class Move{
      * The name of the move
      */
     #name;
+
+    /**
+     * A way to describe what a move entails
+     */
+    #description;
 
     /**
      * The kind of target the move will have
@@ -176,6 +190,11 @@ class Move{
     #manaCost;
 
     /**
+     * The components that make up the move
+     */
+    #components
+
+    /**
     * The different kinds of targets moves can have
     */
     TargetType = Object.freeze({
@@ -187,25 +206,35 @@ class Move{
     /**
      * Creates an instance of a move
      * @param {String} name The name of the move
+     * @param {String} description Describes what the move is
      * @param {TargetType} targetType The kind of target the move can have
      * @param {Number} turnCooldown The maximum turns the move will be on cooldown for
      * @param {Number} manaCost The amount of mana the move will cost
+     * @param {Array<MoveComponent>} components A list of aspects that make up a move 
      */
-    constructor(name, target, turnCooldown, manaCost){
+    constructor(name, description, targetType, turnCooldown, manaCost, components){
         this.#name = name;
-        this.#targetType = target;
+        this.#description = description;
+        this.#targetType = targetType;
         this.#defaultTurnCooldown = turnCooldown;
         this.#currentTurnCooldown = 0;
         this.#manaCost = manaCost;
+        this.#components = components;
     }
 
     //#region Getters
     /**
-     * Finds the name of the move and returns it
-     * @returns The name of the move
+     * Returns the name of the move
      */
-    getName(){
+    get name(){
         return this.#name;
+    }
+
+    /**
+     * Returns the description of the move
+     */
+    get description(){
+        return this.#description;
     }
     
     /**
@@ -217,10 +246,9 @@ class Move{
     }
 
     /**
-     * Gets the amount of mana a move costs
-     * @returns The amount of mana the move costs
+     * Returns the amount of mana the move costs
      */
-    getManaCost(){
+    get manaCost(){
         return this.#manaCost;
     }
     //#endregion
@@ -254,16 +282,33 @@ class Move{
      * @param {Character} user The character making the attack
      */
     use(targets, user){
-
+        this.#components.forEach(component => {
+            component.apply(targets, user);
+            this.setOnCooldown();
+        });
     }
     //#endregion
 
 }
 
 /**
- * A move meant to harm someone
+ * An aspect of the composition of a move's effects
  */
-class Attack extends Move{
+class MoveComponent{
+    /**
+     * Applies the component to the target
+     * @param {Array<Character>} targets The targets to be effected
+     * @param {Character} user The user making the move happen
+     */
+    apply(targets, user){
+
+    }
+}
+
+/**
+ * A component of a move meant to harm a target
+ */
+class Attack extends MoveComponent{
     /**
      * The amount of damage, whether to the max health or current health, the attack makes
      */
@@ -277,7 +322,7 @@ class Attack extends Move{
     /**
      * What kind of damage 
      */
-    AttackType = Object.freeze({
+    static AttackType = Object.freeze({
 
         /**
          * A particular amount to a target's current health
@@ -292,15 +337,10 @@ class Attack extends Move{
 
     /**
      * Defines the attack
-     * @param {String} name The name of the attack
-     * @param {TargetType} target The kind of target the attack is made for
-     * @param {Number} turnCooldown The amount of turns the attack will be on cooldown form
-     * @param {Number} manaCost The amount of mana it costs to use the move
      * @param {Number} damage The amount of damage the move will 
      * @param {AttackType} attackType The kind of damage the attack is taking 
      */
-    constructor(name, target, turnCooldown, manaCost, damage, attackType){
-        super(name, target, turnCooldown, manaCost);
+    constructor(damage, attackType){
         this.#damage = damage;
         this.#attackType = attackType;
     }
@@ -313,21 +353,70 @@ class Attack extends Move{
         return this.#damage;
     }
 
-    use(targets, user){
-        targets.array.forEach(target => this.#calculateDamage(target, user));  
+    /**
+     * Applies damage to each of the characters effected by the attack
+     * @param {Array<Character>} targets All of the characters to be effected by the attack
+     * @param {Character} user The character the attack is coming from
+     */
+    apply(targets, user){
+        targets.forEach(target => this.#calculateDamage(target, user));  
     }
 
+    /**
+     * Calculates and applies the damage to a target
+     * @param {Character} target The current character that's getting hit by the attack
+     * @param {Character} user The character that's casting the attack
+     */
     #calculateDamage(target, user){
-        let userAttackBuffPercentage = user.getAttackBuffPercentage();
-        let targetDefenseBuffPercentage = target.getDefenseBuffPercentage();
+        let userAttackBuffPercentage = user.attackBuffPercentage;
+        let targetDefenseBuffPercentage = target.defenseBuffPercentage;
+        let unroundedDamage;
+        let randomAttackModifier = Math.random() * (1.10 - 0.95) + 0.95;
 
-        //let damageDone = d_{damageDone}=\operatorname{round}\left(\max\left(\frac{p_{basePower}\cdot a_{attackBuff}}{t_{targetDefense}}\cdot r_{randomBonus},\ 0\right)\right)
+        switch (this.#attackType){
+            case AttackType.FLAT:
+                unroundedDamage = ((this.#damage * userAttackBuffPercentage) / 
+                    (targetDefenseBuffPercentage) * randomAttackModifier);
+                break;
+            case this.AttackType.PERCENTAGE:
+                unroundedDamage = (((this.#damage * target.maxHealthPoints) * 
+                    userAttackBuffPercentage) / targetDefenseBuffPercentage) 
+                    * randomAttackModifier;
+                break;
+        }
+
+        let roundedDamage = Math.round(unroundedDamage);
+        target.takeDamage(roundedDamage);
     }
 }
 
 // A move meant to provide some kind of buff to a certain stat
-class BuffDebuff extends Move{
-    constructor(name, target, turnCooldown, manaCost){
-        super(name, target, turnCooldown, manaCost);
+class BuffDebuff extends MoveComponent{
+    /**
+     * The different stats that the move can buff
+     */
+    static EffectingStat = Object.freeze({
+        DEFENSE: 0,
+        ATTACK: 1,
+    });
+
+    #effectingStat;
+    #percentage;
+
+    /**
+     * Dictates what the stat should be 
+     * @param {EffectingStat} effectingStat The stat that's being effected
+     * @param {Number} percentage The percentage (positive or negative) thats being added to the 
+     * stat
+     */
+    constructor(effectingStat, percentage){
+        this.#effectingStat = effectingStat;
+        this.#percentage = percentage;
+    }
+
+    apply(targets, user){
+        targets.forEach(element => {
+            
+        });
     }
 }
