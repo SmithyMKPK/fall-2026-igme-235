@@ -1,8 +1,9 @@
 /**
- * This script is meant to store the 
+ * This script is meant to store the different classes, subclasses, and singletons
  */
 
 
+//#region Game classes
 /**
  * Everything that makes up a fighter in the game
  */
@@ -444,3 +445,74 @@ class BuffDebuff extends MoveComponent{
         });
     }
 }
+//#endregion
+
+//#region Singletons
+/**
+ * A base cass that only allows one instance of its subclass
+ */
+class Singleton{
+    /**
+     * Provides a way to create a singleton
+     * @returns An active, consistant Singleton instance
+     */
+    constructor(){
+        let Class = this.constructor;
+
+        if (Singleton.#instance){
+            return Singleton.#instance;
+        }
+        else{
+            Singleton.#instance = this;
+        }
+    }
+
+    /**
+     * Returns an instance of the singleotn
+     */
+    static get instance(){
+        if (!Singleton.#instance){
+            Singleton.#instance = new Singleton;
+        }
+
+        return Singleton.#instance;
+    }
+}
+
+
+/**
+ * A container for the active node, and its expanded tree, to act upon
+ */
+class NodeGraph extends Singleton{
+
+    /**
+     * @type {FocusNode} The node being actively focused on
+     */
+    #currentNode;
+
+    /**
+     * @type {Array<FocusNode>} The nodes that was last being used
+     */
+    #previousNodes = null;
+
+    constructor(initialNode){
+        this.constructor()
+
+        this.setCurrentNode(initialNode);
+    }
+
+    /**
+     * Sets a current node to be 
+     * @param {FocusNode} toWhat The node to be swapped out for a 
+     */
+    setCurrentNode(toWhat){
+        if (this.#currentNode){
+            this.#currentNode.setFocused(false);
+            this.#previousNodes.push(this.#currentNode);
+        }
+
+        this.#currentNode = toWhat;
+        this.#currentNode.setFocused(true);
+    }
+}
+//#endregion

@@ -1,43 +1,39 @@
 /**
- * This script is made to handle everything involving UI navigation
+ * This script is made to handle everything involving the focus buttons
  */
 
 /**
  * @type {HTMLButtonElement} The button to move the focus to the left
  */
-const LeftButton;
+const LeftButton = document.getElementById("left");
 
 /**
  * @type {HTMLButtonElement} The button to move the current focus to the right
  */
-const RightButton;
+const RightButton = document.getElementById("right");;
 
 
 /**
  * @type {HTMLButtonElement} The button to move the current focus up
  */
-const UpButton;
+const UpButton = document.getElementById("up");
 
 /**
  * @type {HTMLButtonElement} The button to move the current focus down
  */
-const DownButton;
+const DownButton = document.getElementById("down");
 
 
 /**
  * @type {HTMLButtonElement} The button to select the node that the focus is on
  */
-const SelectButton;
+const ConfirmButton = document.getElementById("confirm");
 
 /**
- * @type {HTMLButtonElement} The button that moves the 
+ * @type {HTMLButtonElement} The button that moves the state of the UI to a previous state
  */
-const BackButton;
+const BackButton = document.getElementById("left");;
 
-/**
- * @type {Node} The node that is currently in focus
- */
-let selectedNode;
 
 /**
  * class FocusNode {
