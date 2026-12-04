@@ -159,10 +159,10 @@ class Character{
     addStatBuff(effectingStat, percentage){
         switch (effectingStat){
             case BuffDebuff.EffectingStat.ATTACK:
-                this.#attackBuffPercentage += Math.min(Math.max(newValue, 0.1), 2.0);
+                this.#attackBuffPercentage += Math.min(Math.max(percentage, 0.1), 2.0);
                 break;
             case BuffDebuff.EffectingStat.DEFENSE:
-                this.#defenseBuffPercentage += Math.min(Math.max(newValue, 0.1), 2.0);
+                this.#defenseBuffPercentage += Math.min(Math.max(percentage, 0.1), 2.0);
                 break;
         }
     }
@@ -209,7 +209,7 @@ class Move{
     #components
 
     /**
-    * The different kinds of targets moves can have
+    * @enum {number} The different kinds of targets moves can have
     */
     TargetType = Object.freeze({
         SELF: 0,
@@ -322,27 +322,22 @@ class MoveComponent{
 class Attack extends MoveComponent{
     /**
      * The amount of damage, whether to the max health or current health, the attack makes
+     * @type {number}
      */
     #damage;
 
     /**
      * The kind of damage the attack will take
+     * @type {AttackType}
      */
     #attackType;
 
     /**
-     * What kind of damage 
+     * What kind of damage is being done
+     * @enum {number}
      */
     static AttackType = Object.freeze({
-
-        /**
-         * A particular amount to a target's current health
-         */
         FLAT: 0,
-
-        /**
-         * A percentage of the target's max health
-         */
         PERCENTAGE: 1,
     })
 
@@ -352,6 +347,7 @@ class Attack extends MoveComponent{
      * @param {AttackType} attackType The kind of damage the attack is taking 
      */
     constructor(damage, attackType){
+        super();
         this.#damage = damage;
         this.#attackType = attackType;
     }
@@ -380,15 +376,15 @@ class Attack extends MoveComponent{
     #calculateDamage(target, user){
         let userAttackBuffPercentage = user.attackBuffPercentage;
         let targetDefenseBuffPercentage = target.defenseBuffPercentage;
-        let unroundedDamage;
+        let unroundedDamage = 0.;
         let randomAttackModifier = Math.random() * (1.10 - 0.95) + 0.95;
 
         switch (this.#attackType){
-            case AttackType.FLAT:
+            case Attack.AttackType.FLAT:
                 unroundedDamage = ((this.#damage * userAttackBuffPercentage) / 
                     (targetDefenseBuffPercentage) * randomAttackModifier);
                 break;
-            case this.AttackType.PERCENTAGE:
+            case Attack.AttackType.PERCENTAGE:
                 unroundedDamage = (((this.#damage * target.maxHealthPoints) * 
                     userAttackBuffPercentage) / targetDefenseBuffPercentage) 
                     * randomAttackModifier;
@@ -404,13 +400,25 @@ class Attack extends MoveComponent{
 class BuffDebuff extends MoveComponent{
     /**
      * The different stats that the move can buff
+     * @enum {number}
      */
     static EffectingStat = Object.freeze({
         DEFENSE: 0,
         ATTACK: 1,
     });
 
+    /**
+     * The stat being effected
+     * 
+     * @type {EffectingStat}
+     */
     #effectingStat;
+
+    /**
+     * The percentage of a stat buff/debuff is getting taken away
+     * 
+     * @type {number}
+     */
     #percentage;
 
     /**
@@ -420,6 +428,8 @@ class BuffDebuff extends MoveComponent{
      * stat
      */
     constructor(effectingStat, percentage){
+        super();
+
         this.#effectingStat = effectingStat;
         this.#percentage = percentage;
     }
@@ -453,66 +463,215 @@ class BuffDebuff extends MoveComponent{
  */
 class Singleton{
     /**
-     * Provides a way to create a singleton
-     * @returns An active, consistant Singleton instance
+     * @type {WeakMap<Function, Singleton} A map of each active singleton
      */
-    constructor(){
-        let Class = this.constructor;
-
-        if (Singleton.#instance){
-            return Singleton.#instance;
-        }
-        else{
-            Singleton.#instance = this;
-        }
-    }
+    static #instances = new WeakMap();
 
     /**
-     * Returns an instance of the singleotn
+     * Creates and returns a singleton
+     * @returns A reference to the singleton
      */
-    static get instance(){
-        if (!Singleton.#instance){
-            Singleton.#instance = new Singleton;
+    constructor(){
+        // First, reference the class itself so get set
+        let currentClass = this.constructor;
+
+        // Next, prevent direct instantiation if an instance already exists
+        if (Singleton.#instances.has(currentClass)){
+            return Singleton.#instances.get(currentClass);
         }
 
-        return Singleton.#instance;
+    // Finally, store the newly created subclass instance
+    Singleton.#instances.set(currentClass, this);
+  }
+
+  /**
+   * Returns the reference of the singleton
+   */
+  static get instance() {
+    if (!Singleton.#instances.has(this)){
+      // This'd end up calling the constructor all 
+      new this();
     }
+    return Singleton.#instances.get(this);
+  }
 }
 
 
 /**
- * A container for the active node, and its expanded tree, to act upon
+ * A container for the active node and the resulting expanded tree, to act upon
  */
 class NodeGraph extends Singleton{
-
     /**
-     * @type {FocusNode} The node being actively focused on
+     * @type {FocusNode | null} The node being actively focused on
      */
     #currentNode;
 
     /**
      * @type {Array<FocusNode>} The nodes that was last being used
      */
-    #previousNodes = null;
+    #previousNodeHistory;
 
-    constructor(initialNode){
-        this.constructor()
-
-        this.setCurrentNode(initialNode);
-    }
 
     /**
-     * Sets a current node to be 
-     * @param {FocusNode} toWhat The node to be swapped out for a 
+     * Initializes the references of all of the prior nodes 
      */
-    setCurrentNode(toWhat){
+    constructor(){
+        super();
+        this.#currentNode = null;
+        this.#previousNodeHistory = [];
+    }
+
+
+    /**
+     * Sets a current node to be a given value
+     * @param {FocusNode} toWhat The node to be swapped out for a 
+     * @returns {void}
+     */
+    set currentNode(toWhat){
         if (this.#currentNode){
-            this.#currentNode.setFocused(false);
-            this.#previousNodes.push(this.#currentNode);
+            this.#currentNode.focused = false;
+            this.#previousNodeHistory.push(this.#currentNode);
         }
 
         this.#currentNode = toWhat;
-        this.#currentNode.setFocused(true);
+        this.#currentNode.focused = true;
+    }
+
+    /**
+     * Gets a reference of the current node being focused on
+     * @returns {FocusNode | null} The node that's actively being focused on 
+     */
+    get currentNode(){
+        return this.#currentNode;
+    }
+
+    /**
+     * Removes all referen
+     */
+    clearHistory(){
+        this.#previousNodeHistory.length = 0;
+    }
+}
+//#endregion
+
+//#region UI Elements
+/**
+ * A bass class representing every node that can be focused
+ */
+class FocusNode{
+    /**
+     * @enum {number} The directions the neighbor nodes can be
+     */
+    Directions = Object.freeze({
+        LEFT: 0,
+        RIGHT: 1,
+        UP: 2,
+        DOWN: 3,
+    });
+
+    /**
+     * @type {PIXI.Container} The PIXI object the node is for
+     */
+    #object;
+
+    /**
+     * @type {Map<Directions, FocusNode>} The cardinal direction of 
+     */
+    #neighbors;
+
+    /**
+     * @type {} The bounds the object has
+     */
+    #objectBounds;
+
+    /**
+     * @type {PIXI.Container} The border surrounding the PIXI object
+     */
+    #focusBorder;
+
+    //#region Getters & Setters
+
+    /**
+     * 
+     */
+    get leftNeighbor(){
+        return this.#neighbors.get(this.Directions.LEFT);
+    }
+
+    get rightNeighbor(){
+        return this.#neighbors.get(this.Directions.RIGHT);
+    }
+
+    get upNeighbor(){
+        return this.#neighbors.get(this.Directions.UP);
+    }
+
+    get downNeighbor(){
+        return this.#neighbors.get(this.Directions.DOWN);
+    }
+
+    /**
+     * Sets the leftmost neighbor of the node
+     * 
+     * @param {FocusNode} toWhat The node to switch into
+     */
+    set leftNeighbor(toWhat){
+        this.#neighbors.set(this.Directions.LEFT, toWhat);
+    }
+
+
+    /**
+     * (Inspired by Godot's focus feature) makes the node that's being focused on a specific color
+     * @param {boolean} isFocused Whether or not the node should be focused or not
+     */
+    set focused(isFocused){
+        this.#focusBorder.visible = isFocused;
+    }
+    //#endregion
+
+    /**
+     * Creates the nodes and adds the neighbors
+     * @param {PIXI.Container} pixiObject The object to actually be encompassed in the focus 
+     * @param {FocusNode} upNode The node above the current node
+     * @param {FocusNode} downNode The node below the current node
+     * @param {FocusNode} leftNode The node to the left of the node
+     * @param {FocusNode} rightNode The node to the right of the node
+     */
+    constructor(pixiObject, upNode, downNode, leftNode, rightNode){
+        this.#object = pixiObject;
+        this.#focusBorder = this.#createfocusBorder();
+        this.#neighbors = new Map();
+
+        this.#neighbors.set(this.Directions.UP, upNode);
+        this.#neighbors.set(this.Directions.DOWN, downNode);
+        this.#neighbors.set(this.Directions.LEFT, leftNode);
+        this.#neighbors.set(this.Directions.RIGHT, rightNode);
+
+        this.#focusBorder = this.#createfocusBorder();
+        this.#object.addChild(this.#focusBorder);
+    }
+
+    /**
+     * Adds a focus border to a sprite object
+     * @returns {PIXI.Container} The border that surrounds the node
+     */
+    #createfocusBorder(){
+        let b = this.#objectBounds;
+        let focusBorder = new PIXI.Graphics().rect(b.x, b.y, b.width, b.height).stroke({width: 4, color: "FFFFFF"});
+
+        return focusBorder;
+    }
+
+    /**
+     * Sends a reference to any listeners  that an object has been selected
+     * @returns {void}
+     */
+    select(){
+        const SelectEvent = new CustomEvent('selected', {
+            detail: this.#object,
+        });
+        
+        dispatchEvent(SelectEvent);
     }
 }
 //#endregion
