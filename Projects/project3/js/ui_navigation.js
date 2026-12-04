@@ -3,36 +3,88 @@
  */
 
 /**
- * @type {HTMLButtonElement} The button to move the focus to the left
+ * @type {HTMLElement | null} The button to move the focus to the left
  */
 const LeftButton = document.getElementById("left");
 
 /**
- * @type {HTMLButtonElement} The button to move the current focus to the right
+ * @type {HTMLElement | null} The button to move the current focus to the right
  */
 const RightButton = document.getElementById("right");;
 
 
 /**
- * @type {HTMLButtonElement} The button to move the current focus up
+ * @type {HTMLElement | null} The button to move the current focus up
  */
 const UpButton = document.getElementById("up");
 
 /**
- * @type {HTMLButtonElement} The button to move the current focus down
+ * @type {HTMLElement | null} The button to move the current focus down
  */
 const DownButton = document.getElementById("down");
 
 
 /**
- * @type {HTMLButtonElement} The button to select the node that the focus is on
+ * @type {HTMLElement | null} The button to select the node that the focus is on
  */
 const ConfirmButton = document.getElementById("confirm");
 
 /**
- * @type {HTMLButtonElement} The button that moves the state of the UI to a previous state
+ * @type {HTMLElement | null} The button that moves the state of the UI to a previous state
  */
-const BackButton = document.getElementById("left");;
+const BackButton = document.getElementById("left");
+
+/**
+ * The NodeGraph that the game uses
+ * @type {NodeGraph}
+ */
+const NodeGraphInstance = NodeGraph.instance;
 
 
-LeftButton.addEventListener("click", () => NodeGraph.set)
+LeftButton?.addEventListener("click", () => {
+    let neighbor = NodeGraphInstance.currentNode?.leftNeighbor;
+
+    if (neighbor){
+        NodeGraphInstance.currentNode = neighbor;
+    }
+});
+
+RightButton?.addEventListener("click", () => {
+    let neighbor = NodeGraphInstance.currentNode?.rightNeighbor;
+
+    if (neighbor){
+        NodeGraphInstance.currentNode = neighbor;
+    }
+});
+
+UpButton?.addEventListener("click", () => {
+    let neighbor = NodeGraphInstance.currentNode?.upNeighbor;
+
+    if (neighbor){
+        NodeGraphInstance.currentNode = neighbor;
+    }
+});
+
+DownButton?.addEventListener("click", () => {
+    let neighbor = NodeGraphInstance.currentNode?.downNeighbor;
+
+    if (neighbor){
+        NodeGraphInstance.currentNode = neighbor;
+    }
+});
+
+ConfirmButton?.addEventListener("click", () => {
+    let selectedNode = NodeGraphInstance.currentNode;
+
+    if (selectedNode){
+        selectedNode.select();
+    }
+})
+
+BackButton?.addEventListener("click", () => {
+    let previousNode = NodeGraphInstance.previousNode;
+
+    if (previousNode){
+        NodeGraphInstance.currentNode = previousNode;
+    }
+})

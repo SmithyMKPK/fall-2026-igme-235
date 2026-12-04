@@ -153,7 +153,7 @@ class Character{
 
     /**
      * Applies a buff or a debuff to a particular stat
-     * @param {BuffDebuff.EffectingStat} effectingStat The stat being altered
+     * @param {number} effectingStat The stat being altered
      * @param {number} percentage The degree the number is being effected by
      */
     addStatBuff(effectingStat, percentage){
@@ -459,25 +459,29 @@ class BuffDebuff extends MoveComponent{
 
 //#region Singletons
 /**
- * A base cass that only allows one instance of its subclass
+ * A base, abstract cass that only allows one instance of its subclass
  */
 class Singleton{
     /**
-     * @type {WeakMap<Function, Singleton} A map of each active singleton
+     * @type {WeakMap<Function, Singleton>} A map of each active singleton
      */
     static #instances = new WeakMap();
 
     /**
      * Creates and returns a singleton
-     * @returns A reference to the singleton
      */
     constructor(){
         // First, reference the class itself so get set
         let currentClass = this.constructor;
 
+        // The nature for this cass is to be abstract. While
+        if (new.target === Singleton){
+            throw new Error("Singleton class is abstract. Please use a subclass.");
+        }
+
         // Next, prevent direct instantiation if an instance already exists
         if (Singleton.#instances.has(currentClass)){
-            return Singleton.#instances.get(currentClass);
+            throw new Error(`${currentClass.name} already exists. Please use ${currentClass.name}.instance.`)
         }
 
     // Finally, store the newly created subclass instance
@@ -489,10 +493,11 @@ class Singleton{
    */
   static get instance() {
     if (!Singleton.#instances.has(this)){
-      // This'd end up calling the constructor all 
+      // This'd end up calling the constructor at the end of the day
       new this();
     }
-    return Singleton.#instances.get(this);
+
+    return /** @type {Singleton} */ Singleton.#instances.get(this); // NOTE: The type casting is being done so that CheckJS doesn't get angy.
   }
 }
 
@@ -510,6 +515,14 @@ class NodeGraph extends Singleton{
      * @type {Array<FocusNode>} The nodes that was last being used
      */
     #previousNodeHistory;
+
+    
+    /** 
+     * Gets the instance of the node graph
+     * @returns {NodeGraph} */
+    static get instance() {
+        return /** @type {NodeGraph} */ (super.instance); // NOTE: The type casting is being done so that CheckJS doesn't get angy.
+    }
 
 
     /**
@@ -546,7 +559,15 @@ class NodeGraph extends Singleton{
     }
 
     /**
-     * Removes all referen
+     * Returns the last node that was focused on
+     * @returns {FocusNode | null} The node that was last used
+     */
+    get previousNode(){
+        return this.#previousNodeHistory.pop() ?? null;
+    }
+
+    /**
+     * Removes all references to the graph
      */
     clearHistory(){
         this.#previousNodeHistory.length = 0;
@@ -562,7 +583,7 @@ class FocusNode{
     /**
      * @enum {number} The directions the neighbor nodes can be
      */
-    Directions = Object.freeze({
+    static Directions = Object.freeze({
         LEFT: 0,
         RIGHT: 1,
         UP: 2,
@@ -575,50 +596,86 @@ class FocusNode{
     #object;
 
     /**
-     * @type {Map<Directions, FocusNode>} The cardinal direction of 
+     * The cardinal direction of the 
+     * 
+     * @type {Map<number, FocusNode | null>}
      */
     #neighbors;
 
     /**
-     * @type {} The bounds the object has
+     * @type {PIXI.Bounds} The bounds the object has
      */
     #objectBounds;
 
     /**
-     * @type {PIXI.Container} The border surrounding the PIXI object
+     * @type {PIXI.Graphics} The border surrounding the PIXI object
      */
     #focusBorder;
 
     //#region Getters & Setters
-
     /**
-     * 
+     * Gets the left node of the active focus node
+     * @returns {FocusNode | null}
      */
     get leftNeighbor(){
-        return this.#neighbors.get(this.Directions.LEFT);
+        return this.#neighbors.get(FocusNode.Directions.LEFT) ?? null;
     }
 
+    /**
+     * Gets the right node of the active focus node
+     * @returns {FocusNode | null}
+     */
     get rightNeighbor(){
-        return this.#neighbors.get(this.Directions.RIGHT);
+        return this.#neighbors.get(FocusNode.Directions.RIGHT) ?? null;
     }
 
+    /**
+     * Gets the node above the active focus node
+     * @returns {FocusNode | null}
+     */
     get upNeighbor(){
-        return this.#neighbors.get(this.Directions.UP);
+        return this.#neighbors.get(FocusNode.Directions.UP) ?? null;
     }
 
+    /**
+     * Gets the node below the active focus node
+     * @returns {FocusNode | null}
+     */
     get downNeighbor(){
-        return this.#neighbors.get(this.Directions.DOWN);
+        return this.#neighbors.get(FocusNode.Directions.DOWN) ?? null;
     }
 
     /**
      * Sets the leftmost neighbor of the node
-     * 
      * @param {FocusNode} toWhat The node to switch into
      */
     set leftNeighbor(toWhat){
-        this.#neighbors.set(this.Directions.LEFT, toWhat);
+        this.#neighbors.set(FocusNode.Directions.LEFT, toWhat);
     }
 
+    /**
+     * Sets the rightmost neighbor of the node
+     * @param {FocusNode} toWhat The node to switch into
+     */
+    set rightNeighbor(toWhat){
+        this.#neighbors.set(FocusNode.Directions.RIGHT, toWhat);
+    }
+
+    /**
+     * Sets the neighbor above the node
+     * @param {FocusNode} toWhat The node to switch into
+     */
+    set upNeighbor(toWhat){
+        this.#neighbors.set(FocusNode.Directions.UP, toWhat);
+    }
+
+    /**
+     * Sets the neighbor below the node
+     * @param {FocusNode} toWhat The node to switch into
+     */
+    set downNeighbor(toWhat){
+        this.#neighbors.set(FocusNode.Directions.DOWN, toWhat);
+    }
 
     /**
      * (Inspired by Godot's focus feature) makes the node that's being focused on a specific color
@@ -632,38 +689,39 @@ class FocusNode{
     /**
      * Creates the nodes and adds the neighbors
      * @param {PIXI.Container} pixiObject The object to actually be encompassed in the focus 
-     * @param {FocusNode} upNode The node above the current node
-     * @param {FocusNode} downNode The node below the current node
-     * @param {FocusNode} leftNode The node to the left of the node
-     * @param {FocusNode} rightNode The node to the right of the node
+     * @param {FocusNode | null} upNode The node above the current node
+     * @param {FocusNode | null} downNode The node below the current node
+     * @param {FocusNode | null} leftNode The node to the left of the node
+     * @param {FocusNode | null} rightNode The node to the right of the node
      */
-    constructor(pixiObject, upNode, downNode, leftNode, rightNode){
+    constructor(pixiObject, upNode = null, downNode = null, leftNode = null, rightNode = null){
         this.#object = pixiObject;
+        this.#objectBounds = this.#object.getLocalBounds();
         this.#focusBorder = this.#createfocusBorder();
         this.#neighbors = new Map();
 
-        this.#neighbors.set(this.Directions.UP, upNode);
-        this.#neighbors.set(this.Directions.DOWN, downNode);
-        this.#neighbors.set(this.Directions.LEFT, leftNode);
-        this.#neighbors.set(this.Directions.RIGHT, rightNode);
+        this.#neighbors.set(FocusNode.Directions.UP, upNode);
+        this.#neighbors.set(FocusNode.Directions.DOWN, downNode);
+        this.#neighbors.set(FocusNode.Directions.LEFT, leftNode);
+        this.#neighbors.set(FocusNode.Directions.RIGHT, rightNode);
 
-        this.#focusBorder = this.#createfocusBorder();
         this.#object.addChild(this.#focusBorder);
+        this.#focusBorder.visible = false;
     }
 
     /**
      * Adds a focus border to a sprite object
-     * @returns {PIXI.Container} The border that surrounds the node
+     * @returns {PIXI.Graphics} The border that surrounds the node
      */
     #createfocusBorder(){
         let b = this.#objectBounds;
-        let focusBorder = new PIXI.Graphics().rect(b.x, b.y, b.width, b.height).stroke({width: 4, color: "FFFFFF"});
+        let focusBorder = new PIXI.Graphics().rect(b.x, b.y, b.width, b.height).stroke({width: 4, color: "#FFFFFF"});
 
         return focusBorder;
     }
 
     /**
-     * Sends a reference to any listeners  that an object has been selected
+     * Sends a reference to any listeners that an object has been selected
      * @returns {void}
      */
     select(){

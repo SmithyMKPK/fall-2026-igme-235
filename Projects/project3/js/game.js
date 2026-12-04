@@ -9,7 +9,7 @@
 const app = new PIXI.Application();
 
 /**
- * @type {HTMLElement} The div containing all of the content of the game
+ * @type {HTMLElement | null} The div containing all of the content of the game
  */
 const contentArea = document.body.querySelector('div');
 
@@ -43,5 +43,7 @@ async function loadAssets() {
 
 async function setup(){
     await app.init({width: sceneWidth, height: sceneHeight});
-    contentArea.appendChild(app.canvas);
+    if (contentArea){
+        contentArea.appendChild(app.canvas);
+    }
 }
