@@ -614,6 +614,13 @@ class FocusNode{
 
     //#region Getters & Setters
     /**
+     * Returns the object that the node contains
+     */
+    get object(){
+        return this.#object;
+    }
+
+    /**
      * Gets the left node of the active focus node
      * @returns {FocusNode | null}
      */
@@ -684,6 +691,15 @@ class FocusNode{
     set focused(isFocused){
         this.#focusBorder.visible = isFocused;
     }
+
+    /**
+     * Sets whether the object is hidden
+     * 
+     * @param {boolean} value Whether or not the value is actually hidden
+     */
+    set visible(value){
+        this.#object.visible = value;
+    }
     //#endregion
 
     /**
@@ -731,5 +747,92 @@ class FocusNode{
         
         dispatchEvent(SelectEvent);
     }
+
+    /**
+     * Completely removes all references to this object
+     */
+    free(){
+        this.#object.destroy();
+    }
 }
 //#endregion
+
+/**
+ * A collection all of the node references that are in one general screen
+ */
+class Scene{
+    /**
+     * A reference to all of the nodes in a single scene
+     * @type {Array<FocusNode>}
+     */
+    #nodes
+
+
+    /**
+     * Creates a scene, starting with the nodes that first come with the scene
+     * @param {Array<FocusNode>} initialNodes The nodes that initially come with the scene
+     * @param {Array<String>} assetsToLoadPaths The paths of the nodes that need to load
+     */
+    constructor(initialNodes = [], assetsToLoadPaths = []){
+        this.#nodes = initialNodes;
+    }
+
+    /**
+     * Adds a child to the scene
+     * @param {FocusNode} child The node being added
+     */
+    addChild(child){
+        this.#nodes.push(child);
+    }
+
+    /**
+     * Removes references to all of the children from the scene
+     */
+    clear(){
+        this.#nodes.length = 0;
+    }
+
+    /**
+     * Removes a child from the scene by the reference of the object
+     * @param {FocusNode} possibleChild The child that could exist in the 
+     */
+    removeChildByValue(possibleChild){
+        for (let i = 0; i < this.#nodes.length; i++){
+            let currentChild = this.#nodes[i];
+
+            if (currentChild === possibleChild){
+                this.#nodes.splice(i, 1);
+            }
+        }
+    }
+
+    /**
+     * Removes a child from the scene by the index with respect to the array of nodes
+     * @param {number} index The index that the child
+     */
+    removeChildByIndex(index){
+        if (index > -1 && index < this.#nodes.length){
+            this.#nodes.splice(index, 1);
+        }
+    }
+
+    /**
+     * Loads the entire scene, adding them to the 
+     * @param {PIXI.Application} app A reference to the application
+     */
+    load(app){
+        this.#nodes.forEach(child => {
+            app.stage.addChild(child.object);
+        });
+    }
+
+    /**
+     * Removes each of the children from a scene
+     * @param {PIXI.Application} app A reference to the entire application
+     */
+    unload(app){
+        this.#nodes.forEach(child => {
+           app.stage.removeChild(child.object);
+        })
+    }
+}

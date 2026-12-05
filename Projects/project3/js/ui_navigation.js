@@ -79,7 +79,7 @@ ConfirmButton?.addEventListener("click", () => {
     if (selectedNode){
         selectedNode.select();
     }
-})
+});
 
 BackButton?.addEventListener("click", () => {
     let previousNode = NodeGraphInstance.previousNode;
@@ -87,4 +87,4 @@ BackButton?.addEventListener("click", () => {
     if (previousNode){
         NodeGraphInstance.currentNode = previousNode;
     }
-})
+});
