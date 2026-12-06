@@ -22,6 +22,15 @@ class Scene{
 
 
     /**
+     * Returns the node that should initially be focused for when the scene is loaded
+     * @type {FocusNode | null}
+     */
+    get initialFocus(){
+        return this.#initialFocus;
+    }
+
+
+    /**
      * Creates a scene, starting with the nodes that first come with the scene
      * @param {Array<FocusNode>} initialFocusNodes The nodes that initially come with the scene
      */
@@ -60,13 +69,13 @@ class Scene{
     }
 
     /**
-     * Loads the entire scene, adding them to the 
+     * Loads the entire scene by adding the root to the application stage
      * @param {PIXI.Application} app A reference to the application
      */
     load(app){
-        this.#focusNodes.forEach(child => {
-            app.stage.addChild(child.object);
-        });
+        if (this.#root){
+            app.stage.addChild(this.#root);
+        }
     }
 
     /**
@@ -74,8 +83,8 @@ class Scene{
      * @param {PIXI.Application} app A reference to the entire application
      */
     unload(app){
-        this.#focusNodes.forEach(child => {
-           app.stage.removeChild(child.object);
-        })
+        if (this.#root){
+            app.stage.removeChild(this.#root);
+        }
     }
 }
