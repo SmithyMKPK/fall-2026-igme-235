@@ -14,12 +14,12 @@ const app = new PIXI.Application();
 const contentArea = document.body.querySelector('div');
 
 /**
- * @type {number} The width, in pixels, of any given scene
+ * @type {Number} The width, in pixels, of any given scene
  */
 const sceneWidth = 1000;
 
 /**
- * @type {number} the height, in pixels, of any given scene
+ * @type {Number} the height, in pixels, of any given scene
  */
 const sceneHeight = 1000;
 
