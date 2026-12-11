@@ -6,79 +6,15 @@
   <title>Cargo Control Practical</title>
   <!-- Descriptive block:  Click a cargo button to load cargo onto your ship and earn credits. The actual weight of each item is randomly determined within the range shown. Launch your ship before exceeding its 10-ton capacity or you will lose all your credits. Your ship starts with 2 tons of mandatory government cargo already loaded.-->
   <!-- TODO 6: Move CSS to an external file and link to it. -->
-  <style>
-    body {
-      /* TODO 1: Set a sans-serif font. */
-      text-align: center;
-      background-color: #eee;
-    }
-
-    #game {
-      /* TODO 2: Set as a grid container with three 120px columns and rows (top to bottom) of 40px, 140px, 90px, 50px, 40px. */
-      gap: 5px;
-      justify-content: center;
-      grid-template-areas:
-        "weight score score"
-        "ship ship ship"
-        "cargo1 cargo2 cargo3"
-        "message message message"
-        "launch launch restart";
-    }
-
-    /* TODO 3: Assign each element to its named grid area. */
-    #weight {}
-
-    #score {}
-
-    #pixi-container {}
-
-    #cargo1 {}
-
-    #cargo2 {}
-
-    #cargo3 {}
-
-    #message {}
-
-    #launch {}
-
-    #restart {}
-
-    .cell {
-      /* TODO 4: Use Flexbox to center content vertically and horizontally. */
-      flex-direction: column;
-      /* TODO 5: Add a solid 1px gray border and a white background. */
-    }
-
-    .cargo {
-      cursor: pointer;
-    }
-
-    .cargo:disabled {
-      cursor: default;
-    }
-
-    #message {
-      background-color: #ddd;
-    }
-
-    #message.overloaded {
-      /* TODO 5: Set the background color to lightcoral. */
-    }
-
-    #message.launched {
-      background-color: lightgreen;
-    }
-
-    #pixi-container {
-      background-color: #222;
-    }
-  </style>
+  <link rel="stylesheet" href="../css/styles.css">
 </head>
 
 <body>
   <h1>Cargo Control</h1>
   <!-- TODO 6: Add the gameplay paragraph supplied in the instructions. There's also a 'descriptive block' you can copy/paste in the head section above.-->
+   <p>
+    Click a cargo button to load cargo onto your ship and earn credits. The actual weight of each item is randomly determined within the range shown. Launch your ship before exceeding its 10-ton capacity or you will lose all your credits. Your ship starts with 2 tons of mandatory government cargo already loaded
+   </p>
   <div id="game">
     <div id="weight" class="cell">Weight: 2/10</div>
     <div id="score" class="cell">Credits: 0</div>
@@ -98,7 +34,11 @@
     import * as PIXI from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.mjs";
 
     // TODO 7: Select all elements with class cargo into cargoCells (const).
+    const cargoCells = document.querySelectorAll('.cargo');
+
     // TODO 7: Select #score into scoreDisplay and #restart into restartBtn (const).
+    const scoreDisplay = document.querySelector('#score');
+    const restartBtn = document.querySelector('#restart')
     const weightDisplay = document.querySelector("#weight");
     const message = document.querySelector("#message");
     const launchBtn = document.querySelector("#launch");
@@ -106,6 +46,8 @@
     const capacity = 10;
     const startingWeight = 2;
     // TODO 8: Declare score (let) with initial value 0, and cargo (let) as an empty array.
+    let score = 0;
+    let cargo = [];
     let weight = startingWeight;
     let gameOver = false;
 
@@ -119,6 +61,8 @@
       xhr.onload = () => {
         if (xhr.status === 200) {
           // TODO 9: Read the response text into a variable, parse it and assign the array to cargo.
+          const ResponseText = xhr.responseText;
+        cargo = JSON.parse(ResponseText);
           startGame();
         } else {
           cargoLoadFailed("Could not load cargo data.");
@@ -137,11 +81,26 @@
 
     // PixiJS setup (version 8)
     // TODO 10: Create a Application named app and await its init method.
+    const app = new PIXI.Application();
     // Use width 370, height 140, background 0x222222, antialias true.
+    await app.init({
+      width: 370,
+      height: 140,
+      backgroundColor: 0x222222,
+      antialias: true
+    });
+
     // TODO 10: Append the application's canvas to shipContainer.
     const ship = new PIXI.Graphics();
+    shipContainer.appendChild(app.canvas);
     // TODO 11: Draw a gray rectangle at (25,40), width 260, height 60.
+    ship.rect(25, 40, 260, 60);
+    ship.fill(0x777777);
+
     // Draw a gray triangular nose with vertices (285,40), (335,70), (285,100).
+    ship.poly([285, 40, 335, 70, 285, 100]);
+    ship.fill(0x777777);
+
     ship.rect(10, 50, 15, 40).fill(0x777777);
     app.stage.addChild(ship);
     const compartments = new PIXI.Graphics();
@@ -164,6 +123,9 @@
 
     // TODO 12: Write an arrow function named remainingCapacity that accepts
     // a weight argument and returns capacity minus that argument.
+    const remainingCapacity = (currentWeight) => {
+      return capacity - currentWeight;
+    };
 
     const populateCargo = () => {
       cargoCells.forEach((cell, i) => {
@@ -174,12 +136,14 @@
         cell.dataset.minWeight = item.minWeight;
         cell.dataset.maxWeight = item.maxWeight;
         // TODO 13: Store item.value in the cell's data-value attribute using dataset.
+        cell.dataset.value = Number(item.value);
       });
     };
 
     const updateDisplay = () => {
       weightDisplay.innerText = `Weight: ${weight}/${capacity}`;
       // TODO 14: Update scoreDisplay to show "Credits: " followed by score.
+      scoreDisplay.text = "Credits: " + score;
       drawCargo();
     };
 
@@ -196,6 +160,7 @@
       const min = Number(cell.dataset.minWeight);
       const max = Number(cell.dataset.maxWeight);
       // TODO 13: Read data-value from cell using dataset and convert it to a number named value.
+      let value = Number(cell.dataset.value);
       const actualWeight = randomInt(min, max);
       weight += actualWeight;
       if (weight > capacity) {
@@ -213,6 +178,7 @@
     const setupInput = () => {
       cargoCells.forEach(cell => {
         // TODO 15: Add a click event listener to cell using the arrow function below.
+        cell.addEventListener("click", () => handleCargo(cell));
         () => handleCargo(cell);
       });
       launchBtn.addEventListener("click", () => {
@@ -223,6 +189,9 @@
       restartBtn.addEventListener("click", () => {
         // TODO 16: Reset score to 0, weight to startingWeight and gameOver to false.
         loadCargo();
+        gameOver = false;
+        score = 0;
+        weight = startingWeight;
       });
     };
 
