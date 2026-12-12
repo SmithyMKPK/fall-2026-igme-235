@@ -16,12 +16,12 @@ const contentArea = document.body.querySelector('div');
 /**
  * @type {Number} The width, in pixels, of any given scene
  */
-const sceneWidth = 1000;
+const sceneWidth = 600;
 
 /**
  * @type {Number} the height, in pixels, of any given scene
  */
-const sceneHeight = 1000;
+const sceneHeight = 600;
 
 
 app.stage.eventMode = 'none';
@@ -30,6 +30,7 @@ loadAssets();
 
 
 async function loadAssets() {
+    // Will eventually have it so that sprites would potentially load here, or in the scene. Haven't thought through on it yet.
     // PIXI.Assets.addBundle("sprites", {});
 
     // // 1. Register your sprites with app.loader
@@ -42,8 +43,14 @@ async function loadAssets() {
 }
 
 async function setup(){
-    await app.init({width: sceneWidth, height: sceneHeight});
+    await app.init({width: sceneWidth, height: sceneHeight, antialias: true});
+
     if (contentArea){
         contentArea.appendChild(app.canvas);
     }
+    SceneManager.app = app;
+
+    SceneManager.instance.changeScene(TitleScreenScene);
+
+    console.log(app.stage.children);
 }

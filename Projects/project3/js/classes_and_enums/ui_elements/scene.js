@@ -3,6 +3,11 @@
  */
 class Scene{
     /**
+     * The actions that the scene's 
+     */
+    #selectActions = new Map();
+
+    /**
      * A reference to all of the nodes in a single scene
      * @type {Array<FocusNode>}
      */
@@ -16,9 +21,9 @@ class Scene{
 
     /**
      * The top-most node in the scene.
-     * @type {PIXI.Container | null}
+     * @type {PIXI.Container}
      */
-    #root = null;
+    #root;
 
 
     /**
@@ -33,10 +38,16 @@ class Scene{
     /**
      * Creates a scene, starting with the nodes that first come with the scene
      * @param {Array<FocusNode>} initialFocusNodes The nodes that initially come with the scene
+     * @param {null | FocusNode} initiallyFocusedNode The node that is focused at the start
      */
     constructor(initialFocusNodes = [], initiallyFocusedNode = null){
-        this.#focusNodes = initialFocusNodes;
+        this.#root = new PIXI.Container();
+        this.#focusNodes = [];
         this.#initialFocus = initiallyFocusedNode;
+
+        for (let node of initialFocusNodes){
+            this.addChild(node);
+        }
     }
 
     /**
@@ -45,6 +56,8 @@ class Scene{
      */
     addChild(child){
         this.#focusNodes.push(child);
+        this.#root.addChild(child.object);
+        child.addEventListener('selected', this.#onNodeSelected);
     }
 
     /**
@@ -86,5 +99,27 @@ class Scene{
         if (this.#root){
             app.stage.removeChild(this.#root);
         }
+    }
+
+    /**
+     * Runs the action that was registered for the node that was selected
+     * @param {Event} event The node that was selected
+     */
+    #onNodeSelected = (event) => {
+        let node = /** @type {FocusNode} */ (event.target);
+        let action = this.#selectActions.get(node);
+
+        if (action){
+            action();
+        }
+    };
+
+    /**
+     * Sets what happens when a given node is selected
+     * @param {FocusNode} node The node to listen for
+     * @param {() => void} action What to do when it is selected
+     */
+    setSelectAction(node, action){
+        this.#selectActions.set(node, action);
     }
 }

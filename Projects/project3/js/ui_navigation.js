@@ -32,7 +32,7 @@ const ConfirmButton = document.getElementById("confirm");
 /**
  * @type {HTMLElement | null} The button that moves the state of the UI to a previous state
  */
-const BackButton = document.getElementById("left");
+const BackButton = document.getElementById("back");
 
 /**
  * The NodeGraph that the game uses
@@ -47,6 +47,8 @@ LeftButton?.addEventListener("click", () => {
     if (neighbor){
         NodeGraphInstance.currentNode = neighbor;
     }
+
+    console.log("left handler", NodeGraphInstance.currentNode, neighbor);
 });
 
 RightButton?.addEventListener("click", () => {
@@ -85,6 +87,6 @@ BackButton?.addEventListener("click", () => {
     let previousNode = NodeGraphInstance.previousNode;
 
     if (previousNode){
-        NodeGraphInstance.currentNode = previousNode;
+        NodeGraphInstance.setLastNode(previousNode);
     }
 });

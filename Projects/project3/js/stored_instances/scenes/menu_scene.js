@@ -49,9 +49,49 @@ const RegularLabelStyle = new PIXI.TextStyle({
  */
 const TitleText = new PIXI.Text({
     text: "Untitled Battle Sim",
-    style: TitleLabelStyle
+    style: TitleLabelStyle,
+    anchor: 0.5,
+    x: 600 / 2,
+    y: 600 / 6,
 });
 
-const TitleScreenScene = new Scene([new FocusNode(TitleText)]);
+/**
+ * The text for the subtitle
+ */
+const SubtitleText = new PIXI.Text({
+    text: "A Last-Minute Project by Adon Smith Griffin",
+    style: SubtitleLabelStyle,
+    anchor: 0.5,
+    x: 600 / 2,
+    y: 600 / 5,
+});
 
-SceneManager.instance.changeScene(TitleScreenScene);
+const DocumentationText = new PIXI.Text({
+    text: "Documentation",
+    style: RegularLabelStyle,
+    anchor: 0.5,
+    x: 600 / 2,
+    y: 600 - 600 / 4,
+})
+
+/**
+ * The node for the title
+ * @type {FocusNode}
+ */
+const TitleNode = new FocusNode(TitleText);
+
+/**
+ * The node for the subtitle
+ */
+const SubtitleNode = new FocusNode(SubtitleText)
+
+const DocumentationNode = new FocusNode(DocumentationText);
+
+
+
+
+const TitleScreenScene = new Scene([TitleNode, SubtitleNode, DocumentationNode], TitleNode);
+
+TitleScreenScene.setSelectAction(SubtitleNode, () => {
+    console.log("Start was selected");
+});

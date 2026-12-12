@@ -47,6 +47,11 @@ class SceneManager extends Singleton{
     changeScene(toWhat){
         const NodeGraphInstance = NodeGraph.instance;
 
+        if (!this.#app){
+            console.warn("Somehow, the app instance doesn't exist yet. Maybe fix that devs?");
+            return;
+        }
+
         if (this.#activeScene){
             this.#unloadScene();
         }
@@ -58,7 +63,7 @@ class SceneManager extends Singleton{
             NodeGraphInstance.currentNode = this.#activeScene.initialFocus;
         }
         else{
-            console.log("DEVELOPER FAULT: The current scene doesn't have a node to start out as focused. Please inform them.");
+            console.warn("DEVELOPER FAULT: The current scene doesn't have a node to start out as focused. Please inform them.");
         }
     }
 

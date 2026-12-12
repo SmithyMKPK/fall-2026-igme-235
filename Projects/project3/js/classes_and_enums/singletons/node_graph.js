@@ -62,6 +62,21 @@ class NodeGraph extends Singleton{
         return this.#previousNodeHistory.pop() ?? null;
     }
 
+
+    /**
+     * Method exclusively called for whenever the back button is pressed to set the node to be the 
+     * previous node without actually causing a loop
+     * @param {FocusNode} previousNode The last node actually meant to be set
+     */
+    setLastNode(previousNode){
+        // Given the situation, this is always guarunteed to happen. However, TypeScript is scared that it wont be.
+        if (this.#currentNode){
+            this.#currentNode.focused = false;
+        }
+        this.#currentNode = previousNode;
+        this.#currentNode.focused = true;
+    }
+
     /**
      * Removes all references to the graph
      */

@@ -1,7 +1,7 @@
 /**
  * A bass class representing every node that can be focused
  */
-class FocusNode{
+class FocusNode extends EventTarget{
     /**
      * @enum {number} The directions the neighbor nodes can be
      */
@@ -133,6 +133,7 @@ class FocusNode{
      * @param {FocusNode | null} rightNode The node to the right of the node
      */
     constructor(pixiObject, upNode = null, downNode = null, leftNode = null, rightNode = null){
+        super();
         this.#object = pixiObject;
         this.#objectBounds = this.#object.getLocalBounds();
         this.#focusBorder = this.#createfocusBorder();
@@ -163,11 +164,9 @@ class FocusNode{
      * @returns {void}
      */
     select(){
-        const SelectEvent = new CustomEvent('selected', {
+        this.dispatchEvent(new CustomEvent("selected", {
             detail: this.#object,
-        });
-        
-        dispatchEvent(SelectEvent);
+        }));
     }
 
     /**
